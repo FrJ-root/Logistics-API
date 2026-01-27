@@ -1,13 +1,12 @@
 package org.logistics.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.logistics.dto.InventoryMovementDTO;
 import org.logistics.entity.InventoryMovement;
 import org.logistics.service.InventoryService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.logistics.enums.Role;
 import java.util.Map;
 
 @RestController
@@ -17,17 +16,9 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
 
-    private boolean requireWarehouseManager(HttpSession session) {
-        Object role = session.getAttribute("role");
-        return role != null && role.toString().equals(Role.WAREHOUSE_MANAGER.name());
-    }
-
     @PostMapping("/inbound")
-    public ResponseEntity<?> recordInbound(@RequestBody InventoryMovementDTO dto, HttpSession session) {
-        if (!requireWarehouseManager(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Accès gestionnaire entrepôt requis"));
-        }
-
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ResponseEntity<?> recordInbound(@RequestBody InventoryMovementDTO dto) {
         try {
             InventoryMovement movement = inventoryService.recordInbound(dto);
             return ResponseEntity.ok(movement);
@@ -37,11 +28,8 @@ public class InventoryController {
     }
 
     @PostMapping("/outbound")
-    public ResponseEntity<?> recordOutbound(@RequestBody InventoryMovementDTO dto, HttpSession session) {
-        if (!requireWarehouseManager(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Accès gestionnaire entrepôt requis"));
-        }
-
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ResponseEntity<?> recordOutbound(@RequestBody InventoryMovementDTO dto) {
         try {
             InventoryMovement movement = inventoryService.recordOutbound(dto);
             return ResponseEntity.ok(movement);
@@ -51,11 +39,8 @@ public class InventoryController {
     }
 
     @PostMapping("/adjustment")
-    public ResponseEntity<?> recordAdjustment(@RequestBody InventoryMovementDTO dto, HttpSession session) {
-        if (!requireWarehouseManager(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Accès gestionnaire entrepôt requis"));
-        }
-
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ResponseEntity<?> recordAdjustment(@RequestBody InventoryMovementDTO dto) {
         try {
             InventoryMovement movement = inventoryService.recordAdjustment(dto);
             return ResponseEntity.ok(movement);
@@ -63,5 +48,4 @@ public class InventoryController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
-
 }

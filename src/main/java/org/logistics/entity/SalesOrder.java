@@ -1,5 +1,6 @@
 package org.logistics.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import org.logistics.enums.OrderStatus;
@@ -29,7 +30,8 @@ public class SalesOrder {
     private LocalDateTime shippedAt;
     private LocalDateTime deliveredAt;
 
-    @OneToMany(mappedBy = "salesOrder")
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
     private List<SalesOrderLine> lines;
 
     public static SalesOrderBuilder builder() { return new SalesOrderBuilder(); }

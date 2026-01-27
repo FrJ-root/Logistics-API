@@ -16,6 +16,8 @@ import org.logistics.dto.LoginRequest;
 import org.logistics.entity.User;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -34,7 +36,12 @@ public class AuthenticationService {
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        var jwtToken = jwtService.generateToken(new CustomUserDetails(user));
+        // On prépare les claims (rôle)
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("role", user.getRole().name());
+
+        // On passe les claims
+        var jwtToken = jwtService.generateToken(extraClaims, new CustomUserDetails(user));
         var refreshToken = createRefreshToken(user);
 
         return AuthenticationResponse.builder()
@@ -52,9 +59,16 @@ public class AuthenticationService {
 
         User user = refreshToken.getUser();
 
+        // --- CORRECTION ICI ---
+        // 1. On recrée la Map des claims pour inclure le rôle dans le nouveau token
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("role", user.getRole().name());
+
         refreshTokenRepository.delete(refreshToken);
 
-        String newAccessToken = jwtService.generateToken(new CustomUserDetails(user));
+        // 2. On appelle la méthode generateToken qui accepte les extraClaims
+        String newAccessToken = jwtService.generateToken(extraClaims, new CustomUserDetails(user));
+
         RefreshToken newRefreshToken = createRefreshToken(user);
 
         return AuthenticationResponse.builder()

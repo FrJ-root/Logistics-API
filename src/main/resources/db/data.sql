@@ -1,9 +1,11 @@
 -- USERS
 INSERT INTO users (id, email, password_hash, role, active)
 VALUES
-    (1, 'admin@logistics.com', 'pass123', 'ADMIN', TRUE),
-    (2, 'client@logistics.com', 'pass123', 'CLIENT', TRUE),
-    (3, 'manager@logistics.com', 'pass123', 'WAREHOUSE_MANAGER', TRUE);
+    (1, 'admin@logistics.com', '$2a$12$lQTe0yLNxT85TAOgA5Cujurav6IMJysgoC06jPa1sZYf2JgnFeDvK', 'ADMIN', TRUE),
+    (2, 'client@email.com', '$2a$12$lQTe0yLNxT85TAOgA5Cujurav6IMJysgoC06jPa1sZYf2JgnFeDvK', 'CLIENT', TRUE),
+    (4, 'client2@email.com', '$2a$12$lQTe0yLNxT85TAOgA5Cujurav6IMJysgoC06jPa1sZYf2JgnFeDvK', 'CLIENT', TRUE),
+    (5, 'client3@email.com', '$2a$12$lQTe0yLNxT85TAOgA5Cujurav6IMJysgoC06jPa1sZYf2JgnFeDvK', 'CLIENT', TRUE),
+    (3, 'manager@logistics.com', '$2a$12$lQTe0yLNxT85TAOgA5Cujurav6IMJysgoC06jPa1sZYf2JgnFeDvK', 'WAREHOUSE_MANAGER', TRUE);
 
 -- CLIENTS
 -- Link client to user with user_id = 2 (client@logistics.com)

@@ -2,12 +2,11 @@ package org.logistics.controller;
 
 import org.logistics.dto.PurchaseReceptionBatchDTO;
 import org.logistics.service.PurchaseOrderService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.logistics.dto.PurchaseOrderDTO;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.logistics.enums.Role;
 import java.util.Map;
 
 @RestController
@@ -17,16 +16,9 @@ public class PurchaseOrderController {
 
     private final PurchaseOrderService service;
 
-    private boolean requireAdmin(HttpSession session) {
-        Object role = session.getAttribute("role");
-        return role != null && role.toString().equals(Role.ADMIN.name());
-    }
-
     @PostMapping
-    public ResponseEntity<?> create(@RequestBody PurchaseOrderDTO dto, HttpSession session) {
-        if (!requireAdmin(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Admin access required"));
-        }
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> create(@RequestBody PurchaseOrderDTO dto) {
         try {
             PurchaseOrderDTO created = service.create(dto);
             return ResponseEntity.ok(created);
@@ -36,10 +28,8 @@ public class PurchaseOrderController {
     }
 
     @PutMapping("/{id}/approve")
-    public ResponseEntity<?> approve(@PathVariable Long id, HttpSession session) {
-        if (!requireAdmin(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Admin access required"));
-        }
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> approve(@PathVariable Long id) {
         try {
             PurchaseOrderDTO approved = service.approve(id);
             return ResponseEntity.ok(approved);
@@ -49,10 +39,8 @@ public class PurchaseOrderController {
     }
 
     @PostMapping("/receive")
-    public ResponseEntity<?> receive(@RequestBody PurchaseReceptionBatchDTO batch, HttpSession session) {
-        if (!requireAdmin(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Admin access required"));
-        }
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> receive(@RequestBody PurchaseReceptionBatchDTO batch) {
         try {
             PurchaseOrderDTO received = service.receive(batch);
             return ResponseEntity.ok(received);

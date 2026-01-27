@@ -1,5 +1,6 @@
 package org.logistics.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,7 +23,9 @@ public class SalesOrderLine {
     private Integer quantity;
     private BigDecimal unitPrice;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sales_order_id")
+    @JsonIgnore
     private SalesOrder salesOrder;
 
     private Integer backorderedQty = 0;

@@ -1,12 +1,11 @@
 package org.logistics.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.logistics.service.ProductService;
 import org.logistics.mapper.ProductMapper;
-import jakarta.servlet.http.HttpSession;
 import org.logistics.dto.ProductDTO;
-import org.logistics.enums.Role;
 import java.util.Map;
 
 @RestController
@@ -21,22 +20,9 @@ public class ProductController {
         this.mapper = mapper;
     }
 
-    private boolean requireAdmin(HttpSession session) {
-        Object role = session.getAttribute("role");
-        return role != null && role.toString().equals(Role.ADMIN.name());
-    }
-
-    private boolean requireClient(HttpSession session) {
-        Object role = session.getAttribute("role");
-        return role != null && role.toString().equals("CLIENT");
-    }
-
     @GetMapping("/sku/{sku}")
-    public ResponseEntity<?> getBySku(@PathVariable String sku, HttpSession session) {
-        if (!requireClient(session)) {
-            return ResponseEntity.status(403).body(Map.of("error", "Accès client requis"));
-        }
-
+    @PreAuthorize("hasRole('CLIENT')")
+    public ResponseEntity<?> getBySku(@PathVariable String sku) {
         return service.findBySku(sku)
                 .map(dto -> {
                     if (!dto.isActive()) {
@@ -48,8 +34,6 @@ public class ProductController {
                                 "availability", "Indisponible à la vente"
                         ));
                     }
-
-                    // Active product
                     return ResponseEntity.ok(Map.of(
                             "sku", dto.getSku(),
                             "name", dto.getName(),
@@ -62,10 +46,8 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<?> create(@RequestBody ProductDTO dto, HttpSession session) {
-        if (!requireAdmin(session))
-            return ResponseEntity.status(403).body(Map.of("error", "Admins only"));
-
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> create(@RequestBody ProductDTO dto) {
         return ResponseEntity.ok(mapper.toDTO(service.create(dto)));
     }
 
@@ -76,22 +58,41 @@ public class ProductController {
         );
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody ProductDTO dto, HttpSession session) {
-        if (!requireAdmin(session))
-            return ResponseEntity.status(403).body(Map.of("error", "Admins only"));
+    @GetMapping("/active")
+    public ResponseEntity<?> listActive(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        var activeProducts = service.findAll().stream()
+                .filter(p -> p.isActive())
+                .map(mapper::toDTO)
+                .toList();
 
+        // Simple pagination
+        int start = Math.min(page * size, activeProducts.size());
+        int end = Math.min(start + size, activeProducts.size());
+        var pagedContent = activeProducts.subList(start, end);
+
+        return ResponseEntity.ok(Map.of(
+                "content", pagedContent,
+                "totalElements", activeProducts.size(),
+                "totalPages", (int) Math.ceil((double) activeProducts.size() / size),
+                "number", page,
+                "size", size
+        ));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody ProductDTO dto) {
         return service.update(id, dto)
                 .map(mapper::toDTO)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(404).body((ProductDTO) Map.of("error", "Product not found")));
+                .orElseGet(() -> ResponseEntity.status(404).body(null));
     }
 
     @PutMapping("/{id}/deactivate")
-    public ResponseEntity<?> deactivate(@PathVariable Long id, HttpSession session) {
-        if (!requireAdmin(session))
-            return ResponseEntity.status(403).body(Map.of("error", "Not allowed"));
-
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deactivate(@PathVariable Long id) {
         try {
             var result = service.deactivate(id);
             if (result.isEmpty()) {
@@ -107,17 +108,14 @@ public class ProductController {
     }
 
     @PutMapping("/{id}/activate")
-    public ResponseEntity<?> activate(@PathVariable Long id, HttpSession session) {
-        if (!requireAdmin(session))
-            return ResponseEntity.status(403).body(Map.of("error", "Not allowed"));
-
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> activate(@PathVariable Long id) {
         try {
             var result = service.activate(id);
             if (result.isEmpty()) {
                 return ResponseEntity.status(404).body(Map.of("error", "Product not found"));
             }
             return ResponseEntity.ok(result.get());
-
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
