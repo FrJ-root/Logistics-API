@@ -33,4 +33,23 @@ public class SupplierController {
     public ResponseEntity<Supplier> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.findById(id));
     }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Supplier> update(@PathVariable Long id, @RequestBody SupplierDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/{id}/toggle-active")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Supplier> toggleActive(@PathVariable Long id) {
+        return ResponseEntity.ok(service.toggleActive(id));
+    }
 }

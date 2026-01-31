@@ -61,8 +61,7 @@ public class WarehouseService {
 
         if (hasMovements) {
             throw new RuntimeException(
-                    "Warehouse contains movements! Deactivation required instead of deletion"
-            );
+                    "Warehouse contains movements! Deactivation required instead of deletion");
         }
 
         warehouseRepository.delete(w);

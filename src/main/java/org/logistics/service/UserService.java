@@ -12,6 +12,8 @@ import org.logistics.entity.User;
 import org.logistics.enums.Role;
 
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +22,19 @@ public class UserService {
     private final UserRepository userRepository;
     private final ClientRepository clientRepository;
     private final PasswordEncoder passwordEncoder;
+
+    public Page<User> findAll(Pageable pageable) {
+        return userRepository.findAll(pageable);
+    }
+
+    @Transactional
+    public Optional<User> toggleActive(Long id) {
+        return userRepository.findById(id)
+                .map(user -> {
+                    user.setActive(!user.isActive());
+                    return userRepository.save(user);
+                });
+    }
 
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(email);
@@ -39,13 +54,15 @@ public class UserService {
     public Optional<User> updateUser(Long id, UserDTO dto) {
         return userRepository.findById(id)
                 .map(user -> {
-                    if (dto.getEmail() != null) user.setEmail(dto.getEmail());
+                    if (dto.getEmail() != null)
+                        user.setEmail(dto.getEmail());
 
                     if (dto.getPasswordHash() != null) {
                         user.setPasswordHash(passwordEncoder.encode(dto.getPasswordHash()));
                     }
 
-                    if (dto.getRole() != null) user.setRole(dto.getRole());
+                    if (dto.getRole() != null)
+                        user.setRole(dto.getRole());
                     user.setActive(dto.isActive());
                     return userRepository.save(user);
                 });

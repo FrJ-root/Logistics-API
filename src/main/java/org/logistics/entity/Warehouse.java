@@ -5,7 +5,8 @@ import lombok.*;
 
 @Entity
 @Table(name = "warehouses")
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Warehouse {
@@ -20,23 +21,55 @@ public class Warehouse {
     @Column(nullable = false)
     private String name;
 
+    private String location;
+    private Integer capacity;
+
     private boolean active = true;
 
-    public static WarehouseBuilder builder() { return new WarehouseBuilder(); }
+    public static WarehouseBuilder builder() {
+        return new WarehouseBuilder();
+    }
 
     public static class WarehouseBuilder {
         private Long id;
         private String code;
         private String name;
+        private String location;
+        private Integer capacity;
         private boolean active = true;
 
-        public WarehouseBuilder id(Long id) { this.id = id; return this; }
-        public WarehouseBuilder code(String code) { this.code = code; return this; }
-        public WarehouseBuilder name(String name) { this.name = name; return this; }
-        public WarehouseBuilder active(boolean active) { this.active = active; return this; }
+        public WarehouseBuilder id(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public WarehouseBuilder code(String code) {
+            this.code = code;
+            return this;
+        }
+
+        public WarehouseBuilder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public WarehouseBuilder location(String location) {
+            this.location = location;
+            return this;
+        }
+
+        public WarehouseBuilder capacity(Integer capacity) {
+            this.capacity = capacity;
+            return this;
+        }
+
+        public WarehouseBuilder active(boolean active) {
+            this.active = active;
+            return this;
+        }
 
         public Warehouse build() {
-            return new Warehouse(id, code, name, active);
+            return new Warehouse(id, code, name, location, capacity, active);
         }
     }
 }

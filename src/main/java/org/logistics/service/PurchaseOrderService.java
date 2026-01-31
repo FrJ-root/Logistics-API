@@ -1,6 +1,8 @@
 package org.logistics.service;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.logistics.mapper.PurchaseOrderMapper;
 import org.logistics.enums.PurchaseOrderStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,16 @@ public class PurchaseOrderService {
     private final InventoryRepository inventoryRepo;
     private final PurchaseOrderLineRepository lineRepo;
     private final InventoryMovementRepository movementRepo;
+
+    public Page<PurchaseOrderDTO> getAll(Pageable pageable) {
+        return poRepo.findAll(pageable).map(mapper::toDTO);
+    }
+
+    public PurchaseOrderDTO getById(Long id) {
+        PurchaseOrder po = poRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Purchase order not found"));
+        return mapper.toDTO(po);
+    }
 
     @Transactional
     public PurchaseOrderDTO create(PurchaseOrderDTO dto) {
@@ -96,11 +108,13 @@ public class PurchaseOrderService {
                     .orElseThrow(() -> new RuntimeException("Line not found: " + item.getLineId()));
 
             Integer currentReceived = line.getReceivedQty();
-            if (currentReceived == null) currentReceived = 0;
+            if (currentReceived == null)
+                currentReceived = 0;
 
             int remaining = line.getQuantity() - currentReceived;
             if (item.getQuantityReceived() > remaining) {
-                throw new RuntimeException("Excessive receiving for line " + item.getLineId() + " (remaining: " + remaining + ")");
+                throw new RuntimeException(
+                        "Excessive receiving for line " + item.getLineId() + " (remaining: " + remaining + ")");
             }
 
             int newReceived = currentReceived + item.getQuantityReceived();
@@ -120,15 +134,14 @@ public class PurchaseOrderService {
 
             Inventory inv = inventoryRepo.findByWarehouseIdAndProductId(
                     warehouse.getId(),
-                    line.getProduct().getId()
-            ).orElseGet(() -> {
-                Inventory newInv = new Inventory();
-                newInv.setProduct(line.getProduct());
-                newInv.setWarehouse(warehouse);
-                newInv.setQtyOnHand(0);
-                newInv.setQtyReserved(0);
-                return newInv;
-            });
+                    line.getProduct().getId()).orElseGet(() -> {
+                        Inventory newInv = new Inventory();
+                        newInv.setProduct(line.getProduct());
+                        newInv.setWarehouse(warehouse);
+                        newInv.setQtyOnHand(0);
+                        newInv.setQtyReserved(0);
+                        return newInv;
+                    });
 
             inv.setQtyOnHand(inv.getQtyOnHand() + item.getQuantityReceived());
             inventoryRepo.save(inv);

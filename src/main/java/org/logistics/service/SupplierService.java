@@ -30,4 +30,26 @@ public class SupplierService {
                 .orElseThrow(() -> new RuntimeException("Supplier not found"));
     }
 
+    public Supplier update(Long id, SupplierDTO dto) {
+        Supplier supplier = findById(id);
+        if (dto.getName() != null)
+            supplier.setName(dto.getName());
+        if (dto.getContactInfo() != null)
+            supplier.setContact(dto.getContactInfo());
+        if (dto.getActive() != null)
+            supplier.setActive(dto.getActive());
+        return supplierRepo.save(supplier);
+    }
+
+    public void delete(Long id) {
+        Supplier supplier = findById(id);
+        supplierRepo.delete(supplier);
+    }
+
+    public Supplier toggleActive(Long id) {
+        Supplier supplier = findById(id);
+        supplier.setActive(!supplier.getActive());
+        return supplierRepo.save(supplier);
+    }
+
 }

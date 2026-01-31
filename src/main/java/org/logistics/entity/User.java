@@ -6,7 +6,8 @@ import org.logistics.enums.Role;
 
 @Entity
 @Table(name = "users", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
@@ -26,7 +27,9 @@ public class User {
 
     private boolean active = true;
 
-    public static UserBuilder builder() { return new UserBuilder(); }
+    public static UserBuilder builder() {
+        return new UserBuilder();
+    }
 
     public static class UserBuilder {
         private String email;
@@ -34,10 +37,25 @@ public class User {
         private Role role;
         private boolean active = true;
 
-        public UserBuilder email(String email) { this.email = email; return this; }
-        public UserBuilder passwordHash(String passwordHash) { this.passwordHash = passwordHash; return this; }
-        public UserBuilder role(Role role) { this.role = role; return this; }
-        public UserBuilder active(boolean active) { this.active = active; return this; }
+        public UserBuilder email(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public UserBuilder passwordHash(String passwordHash) {
+            this.passwordHash = passwordHash;
+            return this;
+        }
+
+        public UserBuilder role(Role role) {
+            this.role = role;
+            return this;
+        }
+
+        public UserBuilder active(boolean active) {
+            this.active = active;
+            return this;
+        }
 
         public User build() {
             return new User(null, email, passwordHash, role, active);

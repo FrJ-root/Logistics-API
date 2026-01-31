@@ -5,7 +5,8 @@ import lombok.*;
 
 @Entity
 @Table(name = "suppliers")
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -19,4 +20,6 @@ public class Supplier {
 
     @Column(name = "contact_info")
     private String contact;
+
+    private boolean active = true;
 }
